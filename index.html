@@ -11,7 +11,6 @@
   <body>
     <div id="top"></div>
 
-    <!-- ─── Hero / Title ─────────────────────────────────── -->
     <header class="hero">
       <h1>Memory Renderer</h1>
       <h2 class="subtitle">Robot View Synthesis from Sparse Spatial Memory</h2>
@@ -39,7 +38,7 @@
       </nav>
     </header>
 
-    <!-- ─── Teaser video ─────────────────────────────────── -->
+
     <section class="container teaser">
       <div class="teaser-grid">
         <figure class="teaser-card">
@@ -65,7 +64,7 @@
 
     <main>
 
-      <!-- ─── Abstract ───────────────────────────────────── -->
+
       <section class="container section" id="abstract">
         <h3 class="section-title">Abstract</h3>
         <div class="abstract-text">
@@ -81,7 +80,6 @@
         </div>
       </section>
 
-      <!-- ─── Framework / Method ─────────────────────────── -->
       <section class="container section" id="framework">
         <h3 class="section-title">Framework</h3>
         <div class="method-cols">
@@ -100,14 +98,14 @@
             </p>
             <p>
               <strong>Step 3 — Sparse split generation.</strong>
-              From the reconstructed scene, we generate a sparse train/test split using <code>num_inputs = 2</code>. 
-              Thus, the robot is given just two memory images for each memory windows and their camera poses before it has to render 
-              the rest of the scene from that limited spatial memory.
+              From the reconstructed scene, we set <code>num_inputs = 2</code>. 
+              Thus, the robot is given just two memory images for each viewpoint and their camera poses. 
+              Using this limited spatial memory, the robot must render the rest of the scene from that limited spatial memory.
             </p>
             <p>
               <strong>Step 4 — SEVA rendering.</strong>
-              The prepared data is then fed to SEVA, producing a continuous video
-              of the robot's predicted view along the camera path. 
+              The prepared data is then passed into SEVA, which infers the underlying scene geometry and appearance from the sparse inputs. 
+              It then produces a continuous video of the robot's predicted view along the camera path. 
             </p>
           </div>
           <div class="method-diagram">
@@ -230,17 +228,17 @@
         <h3 class="section-title">Limitations</h3>
         <div class="prose">
           <p>
-            For the approach, the reconstruction quality still depends heavily on which frames are
-            chosen as memory. If the selected views do not sufficiently cover the
-            room, the rendered path can become visually inconsistent resulting in blur and unnatural artifacts. The rednering quality
-            also depends hevaily on the original video, where fast camera motion
-            causes blurry frames that COLMAP struggles to match, while scenes
-            with few distinctive objects produce weak feature correspondences,
-            both leading to poor pose estimation and degraded rendering.
+              For this approach, the reconstruction quality still depends heavily on which frames are
+              chosen as memory. If the selected views do not sufficiently cover the
+              room, the rendered path can become visually inconsistent, resulting in blur and unnatural artifacts. 
+              The rendering quality also depends heavily on the original video where fast camera motion
+              causes blurry frames that COLMAP struggles to match and scenes
+              with few distinctive objects will produce weak feature correspondences,
+              both leading to poor pose estimation and degraded rendering.
           </p>
           <p>
             Our evaluation focuses on a single compact dorm room under stable
-            lighting. In practice, changing light conditions, reflective
+            lighting conditions. In practice, changing lighting conditions, reflective
             surfaces, larger spaces, and stronger camera motion would all make
             sparse-memory rendering significantly harder.
           </p>
