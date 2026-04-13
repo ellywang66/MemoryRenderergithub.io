@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Serif:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="top"></div>
+
+    <!-- ─── Hero / Title ─────────────────────────────────── -->
+    <header class="hero">
+      <h1>Memory Renderer</h1>
+      <h2 class="subtitle">Robot View Synthesis from Sparse Spatial Memory</h2>
+
+      <div class="authors">
+        <span class="author">Yitong Wang</span>
+      </div>
+
+      <p class="affiliation">Carnegie Mellon University</p>
+
+      <nav class="hero-links">
+        <a class="pill" href="#results">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Results
+        </a>
+        <a class="pill" href="#framework">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Framework
+        </a>
+        <a class="pill" href="./assets/code.zip" download>
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 .3a12 12 0 00-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.8-1.3-1.8-1-.7.1-.7.1-.7 1.1.1 1.7 1.2 1.7 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.4 1.2a11.5 11.5 0 016.2 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0012 .3"/></svg>
+          Code
+        </a>
+
+      </nav>
+    </header>
+
+    <!-- ─── Teaser video ─────────────────────────────────── -->
+    <section class="container teaser">
+      <div class="teaser-grid">
+        <figure class="teaser-card">
+          <img src="./assets/images/1880_full_input_0.png" alt="Input image 1" />
+          <figcaption>Memory Image 1</figcaption>
+        </figure>
+        <div class="flow-plus" aria-hidden="true">+</div>
+        <figure class="teaser-card">
+          <img src="./assets/images/1880_full_input_1.png" alt="Input image 2" />
+          <figcaption>Memory Image 2</figcaption>
+        </figure>
+        <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+        <figure class="teaser-card teaser-video-card">
+          <video autoplay muted loop playsinline preload="metadata" src="./assets/videos/1880_full_render.mp4"></video>
+          <figcaption>Rendered robot view</figcaption>
+        </figure>
+      </div>
+      <p class="teaser-caption">
+        Given only a few <strong>sparse memory images</strong> and their camera poses from a dorm video,
+       we synthesize what a robot would see as it navigates through the images.
+      </p>
+    </section>
+
+    <main>
+
+      <!-- ─── Abstract ───────────────────────────────────── -->
+      <section class="container section" id="abstract">
+        <h3 class="section-title">Abstract</h3>
+        <div class="abstract-text">
+          <p>
+            We formulate indoor view synthesis as a sparse-memory problem: given a
+            short dorm-room video, we retain only a small subset of selected frames and their
+            camera poses as spatial memory, then render the view a robot would see as
+            it moves through that space. Our pipeline extracts key frames by
+            sharpness and edge-density scoring, reconstructs camera geometry with
+            COLMAP, and then feeds the result into SEVA (Stable Virtual Camera) to synthesise
+            novel trajectory videos from images. This setup simulates a robot with limited memory capacity.
+          </p>
+        </div>
+      </section>
+
+      <!-- ─── Framework / Method ─────────────────────────── -->
+      <section class="container section" id="framework">
+        <h3 class="section-title">Framework</h3>
+        <div class="method-cols">
+          <div class="method-text">
+            <p>
+              <strong>Step 1 — Frame selection.</strong>
+
+
+              We first sample a low-FPS preview of the source video and score each frame using Laplacian sharpness and Canny edge density.
+              Instead of cherry-picking isolated frames from across the whole clip, we keep the highest-scoring
+               consecutive set of frames for further processing and reconstruction. 
+                 </p>
+            <p> 
+              <strong>Step 2 — COLMAP reconstruction.</strong>
+              The selected frames then go through feature extraction and reconstruction using COLMAP and get converted into SEVA-compatible camera transforms.
+            </p>
+            <p>
+              <strong>Step 3 — Sparse split generation.</strong>
+              From the reconstructed scene, we generate a sparse train/test split using <code>num_inputs = 2</code>. 
+              Thus, the robot is given just two memory images for each memory windows and their camera poses before it has to render 
+              the rest of the scene from that limited spatial memory.
+            </p>
+            <p>
+              <strong>Step 4 — SEVA rendering.</strong>
+              The prepared data is then fed to SEVA, producing a continuous video
+              of the robot's predicted view along the camera path. 
+            </p>
+          </div>
+          <div class="method-diagram">
+            <div class="pipeline-step">
+              <div class="step-num">1</div>
+              <div class="step-label">Raw dorm video</div>
+            </div>
+            <div class="pipeline-arrow">↓</div>
+            <div class="pipeline-step">
+              <div class="step-num">2</div>
+              <div class="step-label">Score &amp; select frames</div>
+            </div>
+            <div class="pipeline-arrow">↓</div>
+            <div class="pipeline-step">
+              <div class="step-num">3</div>
+              <div class="step-label">COLMAP reconstruction</div>
+            </div>
+            <div class="pipeline-arrow">↓</div>
+            <div class="pipeline-step">
+              <div class="step-num">4</div>
+              <div class="step-label">SEVA rendered views</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── Results gallery ────────────────────────────── -->
+      <section class="container section" id="results">
+        <h3 class="section-title">Results</h3>
+        <p class="section-lead">
+          Select a scene below to view the sparse memory images and the rendered robot trajectory.
+        </p>
+
+        <div class="gallery-tabs" id="gallery-tabs" role="tablist">
+          <button class="gallery-tab is-active"
+            data-video="./assets/videos/1880_full_render.mp4"
+            data-scene="Sample 1"
+            data-label="2 input frames"
+            data-img-a="./assets/images/1880_full_input_0.png"
+            data-img-b="./assets/images/1880_full_input_1.png"
+            aria-selected="true">Sample 1</button>
+          <button class="gallery-tab"
+            data-video="./assets/videos/1882_full_render.mp4"
+            data-scene="Sample 2"
+            data-label="2 input frames"
+            data-img-a="./assets/images/1882_full_input_0.png"
+            data-img-b="./assets/images/1882_full_input_1.png">Sample 2</button>
+          <button class="gallery-tab"
+            data-video="./assets/videos/1880_chunk00_render.mp4"
+            data-scene="Sample 3"
+            data-label="2 input frames"
+            data-img-a="./assets/images/1880_chunk00_input_0.png"
+            data-img-b="./assets/images/1880_chunk00_input_1.png">Sample 3</button>
+          <button class="gallery-tab"
+            data-video="./assets/videos/1882_chunk00_render.mp4"
+            data-scene="Sample 4"
+            data-label="2 input frames "
+            data-img-a="./assets/images/1882_chunk00_input_0.png"
+            data-img-b="./assets/images/1882_chunk00_input_1.png">Sample 4</button>
+          <button class="gallery-tab"
+            data-video="./assets/videos/1880_chunk05_render.mp4"
+            data-scene="Sample 5"
+            data-label="2 input frames"
+            data-img-a="./assets/images/1880_chunk05_input_0.png"
+            data-img-b="./assets/images/1880_chunk05_input_1.png">Sample 5</button>
+          <button class="gallery-tab"
+            data-video="./assets/videos/1882_chunk05_render.mp4"
+            data-scene="Sample 6"
+            data-label="2 input frames"
+            data-img-a="./assets/images/1882_chunk05_input_0.png"
+            data-img-b="./assets/images/1882_chunk05_input_1.png">Sample 6</button>
+        </div>
+
+        <div class="gallery-meta">
+          <span id="g-scene">Sample 1</span>
+          <span class="meta-sep">&middot;</span>
+          <span id="g-label">2 input frames</span>
+        </div>
+
+        <div class="gallery-stage">
+          <figure class="gallery-input">
+            <img id="g-img-a" src="./assets/images/1880_full_input_0.png" alt="Input 1" />
+            <figcaption>Memory image 1</figcaption>
+          </figure>
+          <div class="flow-plus" aria-hidden="true">+</div>
+          <figure class="gallery-input">
+            <img id="g-img-b" src="./assets/images/1880_full_input_1.png" alt="Input 2" />
+            <figcaption>Memory image 2</figcaption>
+          </figure>
+          <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+          <figure class="gallery-render">
+            <video id="g-video" controls autoplay muted loop playsinline preload="metadata"
+              src="./assets/videos/1880_full_render.mp4"></video>
+            <figcaption>Rendered robot view</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ─── Assembled routes ───────────────────────────── -->
+      <section class="container section" id="routes">
+        <h3 class="section-title">Full Route Renderings</h3>
+        <p class="section-lead">
+          These show the robot's predicted view across the full camera trajectory.
+        </p>
+
+        <div class="route-tabs" id="route-tabs" role="tablist">
+          <button class="route-tab is-active" data-variant="route1" aria-selected="true">Route 1</button>
+          <button class="route-tab" data-variant="route2" aria-selected="false">Route 2</button>
+        </div>
+
+        <div class="route-meta">
+          <span id="r-scenes">Route 1 for 1880</span>
+          <span class="meta-sep">&middot;</span>
+          <span id="r-duration">26 spatial-memory images</span>
+        </div>
+
+        <div class="route-player">
+          <video id="r-video" controls autoplay muted loop playsinline preload="metadata"
+            src="./assets/videos/1880_route_render.mp4"></video>
+        </div>
+      </section>
+
+      <!-- ─── Limitations ────────────────────────────────── -->
+      <section class="container section" id="limitations">
+        <h3 class="section-title">Limitations</h3>
+        <div class="prose">
+          <p>
+            For the approach, the reconstruction quality still depends heavily on which frames are
+            chosen as memory. If the selected views do not sufficiently cover the
+            room, the rendered path can become visually inconsistent resulting in blur and unnatural artifacts. The rednering quality
+            also depends hevaily on the original video, where fast camera motion
+            causes blurry frames that COLMAP struggles to match, while scenes
+            with few distinctive objects produce weak feature correspondences,
+            both leading to poor pose estimation and degraded rendering.
+          </p>
+          <p>
+            Our evaluation focuses on a single compact dorm room under stable
+            lighting. In practice, changing light conditions, reflective
+            surfaces, larger spaces, and stronger camera motion would all make
+            sparse-memory rendering significantly harder.
+          </p>
+        </div>
+      </section>
+
+      <!-- ─── Acknowledgments ────────────────────────────── -->
+      <section class="container section" id="acknowledgments">
+        <h3 class="section-title">Acknowledgments</h3>
+        <div class="prose">
+          <p>
+            This project uses
+            <a href="https://github.com/Stability-AI/stable-virtual-camera" target="_blank" rel="noopener">Stable Virtual Camera (SEVA)</a>
+            by Stability AI for novel-view synthesis and
+            <a href="https://colmap.github.io/" target="_blank" rel="noopener">COLMAP</a>
+            for reconstruction.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
